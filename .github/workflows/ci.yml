@@ -63,7 +63,7 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      - run: npx eslint "{src,test}/**/*.ts" --max-warnings=0
+      - run: npm run lint
 
   backend-unit:
     needs: detectar
@@ -80,8 +80,8 @@ jobs:
           cache: npm
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
-      # El enunciado pide cobertura de ramas >= 70 % en el backend
-      - run: npm run test:cov -- --coverageThreshold='{"global":{"branches":70}}'
+      # El enunciado pide cobertura de ramas >= 70 % en el backend (Vitest)
+      - run: npm run test:cov -- --coverage.thresholds.branches=70
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -110,6 +110,9 @@ jobs:
     env:
       DATABASE_URL: postgresql://hotel:hotel@localhost:5432/hotel_test
       JWT_SECRET: solo-para-ci
+      SEED_ADMIN_PASSWORD: ci-admin
+      SEED_RECEPCION_PASSWORD: ci-recepcion
+      SEED_HUESPED_PASSWORD: ci-huesped
     defaults:
       run:
         working-directory: backend
