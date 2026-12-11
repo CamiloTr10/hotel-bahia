@@ -18,8 +18,8 @@ describe('GET /health (e2e)', () => {
     await app.close();
   });
 
-  it('responde 200 con status ok', async () => {
+  it('responde 200 con la base arriba', async () => {
     const res = await request(app.getHttpServer()).get('/health').expect(200);
-    expect(res.body).toMatchObject({ status: 'ok' });
+    expect(res.body).toMatchObject({ status: 'ok', database: 'up' });
   });
 });
