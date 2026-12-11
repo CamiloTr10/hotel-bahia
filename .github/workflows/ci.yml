@@ -1,8 +1,10 @@
 name: CI
 
 on:
+  # en todos los PRs, también los que van encima de otra rama;
+  # edited vuelve a correr si cambian el titulo o la rama base
   pull_request:
-    branches: [main]
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
 
