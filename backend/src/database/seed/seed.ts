@@ -1,0 +1,56 @@
+import bcrypt from 'bcrypt';
+import type { DataSource } from 'typeorm';
+import { RoomType } from '../entities/room-type.entity.js';
+import { Room } from '../entities/room.entity.js';
+import { User } from '../entities/user.entity.js';
+import { roomTypes, rooms, users } from './seed-data.js';
+
+/**
+ * Carga los datos iniciales. Se puede correr varias veces: lo que ya existe
+ * (por nombre, número o correo) no se toca.
+ */
+export async function runSeed(ds: DataSource, env: NodeJS.ProcessEnv = process.env) {
+  const faltantes = users.map((u) => u.passwordEnv).filter((name) => !env[name]);
+  if (faltantes.length) {
+    throw new Error(`Faltan variables para el seed: ${faltantes.join(', ')}`);
+  }
+
+  await ds.transaction(async (m) => {
+    await m
+      .createQueryBuilder()
+      .insert()
+      .into(RoomType)
+      .values(roomTypes)
+      .orIgnore()
+      .execute();
+
+    const tipos = await m.find(RoomType);
+    const idPorNombre = new Map(tipos.map((t) => [t.name, t.id]));
+
+    await m
+      .createQueryBuilder()
+      .insert()
+      .into(Room)
+      .values(
+        rooms.map((r) => ({
+          number: r.number,
+          floor: r.floor,
+          status: r.status,
+          roomTypeId: idPorNombre.get(r.type)!,
+        })),
+      )
+      .orIgnore()
+      .execute();
+
+    for (const u of users) {
+      const existe = await m.existsBy(User, { email: u.email });
+      if (existe) continue;
+      await m.insert(User, {
+        name: u.name,
+        email: u.email.toLowerCase(),
+        role: u.role,
+        passwordHash: await bcrypt.hash(env[u.passwordEnv]!, 10),
+      });
+    }
+  });
+}
