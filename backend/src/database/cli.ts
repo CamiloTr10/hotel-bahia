@@ -1,4 +1,5 @@
 // Uso: node dist/database/cli.js migrate | revert | seed
+import '../load-env.js';
 import { createDataSource } from './data-source.js';
 import { runSeed } from './seed/seed.js';
 
