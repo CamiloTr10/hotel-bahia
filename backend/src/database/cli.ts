@@ -10,7 +10,11 @@ await ds.initialize();
 try {
   if (comando === 'migrate') {
     const hechas = await ds.runMigrations({ transaction: 'each' });
-    console.log(hechas.length ? `Migraciones aplicadas: ${hechas.map((m) => m.name).join(', ')}` : 'La base ya estaba al día');
+    console.log(
+      hechas.length
+        ? `Migraciones aplicadas: ${hechas.map((m) => m.name).join(', ')}`
+        : 'La base ya estaba al día',
+    );
   } else if (comando === 'revert') {
     await ds.undoLastMigration();
     console.log('Se revirtió la última migración');
