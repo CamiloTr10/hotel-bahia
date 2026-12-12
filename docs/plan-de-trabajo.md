@@ -13,7 +13,7 @@ Equipo: **Yully**, **Nicolás**, **Camilo**. Base: `ENUNCIADO PROYECTO FINAL.pdf
 | Repositorio | **Un monorepo público** `hotel-bahia` con `backend/`, `frontend/`, `.github/workflows/`, `compose.yaml`, `docs/`. Público porque la protección de ramas y los paquetes GHCR públicos son gratis; en privado la protección de ramas pide plan de pago. |
 | Stack | Backend **NestJS + TypeORM + PostgreSQL 16**; frontend **Angular**; Node LTS actual. Es lo que sugiere el enunciado. |
 | Flujo Git | Issue → rama `tipo/NN-descripcion` → commits Conventional Commits → PR con `Closes #NN` → revisión de otro → **squash merge** (el título del PR es el mensaje de commit). |
-| Revisores (rotación) | Camilo lo revisa **Yully**; a Yully la revisa **Nicolás**; a Nicolás lo revisa **Camilo**. Si alguien no responde en 24 h, cualquiera de los otros dos puede revisar. |
+| Revisores | Camilo lo revisa **Yully**; a Yully la revisa **Camilo**; a Nicolás lo revisa quien tenga menos carga (ver sección 1). Si alguien no responde en 24 h, cualquiera de los otros dos puede revisar. |
 | Reparto | Cada uno tiene un área principal (sección 1), pero **cada uno debe tener al menos un PR en backend, uno en frontend y uno en pipeline/Docker**. Así todos pueden explicar cualquier archivo en la sustentación. |
 | Reglas del negocio (a documentar en `docs/reglas.md`) | Temporada alta: fechas y % definidos en una tabla `season_rules` (ej. 15-dic a 15-ene y Semana Santa, +25 %). Recargo se aplica **por noche**. Cancelación ≥ 48 h antes del check-in: cargo 0; después: se cobra 1 noche. Ocupación nocturna: `check_in` incluida, `check_out` excluida. |
 | Estados | Reserva: `PENDIENTE → CONFIRMADA → EN_CURSO → FINALIZADA`, y `CANCELADA` desde Pendiente/Confirmada. Habitación: `DISPONIBLE, OCUPADA, EN_LIMPIEZA, EN_MANTENIMIENTO`. |
@@ -22,17 +22,20 @@ Equipo: **Yully**, **Nicolás**, **Camilo**. Base: `ENUNCIADO PROYECTO FINAL.pdf
 
 ---
 
-## 1. Reparto de áreas
+## 1. Reparto de áreas (actualizado 11-dic-2026)
 
-| | **Camilo** — Plataforma / DevOps | **Nicolás** — Backend de negocio | **Yully** — Frontend |
+El reparto original se cambió para no depender de que alguien llegue tarde: **Camilo** hace todo lo de plataforma y el backend base, **Yully** el frontend y el backend de reservas, y **Nicolás** entra con lo último (dotación, recepción, concurrencia y cierre).
+
+| | **Camilo** | **Yully** | **Nicolás** |
 |---|---|---|---|
-| Principal | Repo, ramas protegidas, CI, migraciones y seed, auth JWT, Docker, releases, CD en la nube, rollback, monitoreo, panel admin (API) | Catálogo, inventario, disponibilidad, reservas, concurrencia, dotación/minibar, recepción y PDF | Todas las pantallas Angular, consumo de la API, versión/commit visible, pruebas del frontend |
-| Entrega 1 | CI, protección de `main`, migraciones + seed, ESLint/commitlint, umbral de cobertura | RF-01 (API) y RF-04 (API) + pruebas | Esqueleto Angular, catálogo con filtros, CRUD de inventario (pantallas) |
-| Entrega 2 | RF-08 (JWT por rol), Dockerfile, `compose.yaml`, `release.yml`, `/version`, CHANGELOG | RF-02 y RF-03 (API), prueba de concurrencia (RF-09, se adelanta) | Login/registro, búsqueda por fechas, flujo de reserva, calendario mensual, mis reservas, versión en el pie |
-| Entrega 3 | CD (GHCR → Render → smoke test), rollback manual, `/metrics`, logs JSON, monitor externo, RF-07 (API) | RF-05 y RF-06 (API + PDF), cierre de RF-09 | Pantallas RF-05, RF-06 y RF-07 (gráficas) |
-| Final | README, CHANGELOG, `v1.0.0`, verificación de la URL pública | Datos de demo, pruebas de regresión | Pulido visual, móvil, guion de demo |
+| Entrega 1 | #4 proyecto NestJS y `/health`, #3 migraciones y seed, #2 ESLint y commitlint, #5 API de catálogo (RF-01), #6 CRUD de inventario (RF-04), #10 `v0.1.0` | #7 proyecto Angular y referencias visuales, #8 catálogo (RF-01), #9 pantallas de inventario (RF-04) | Revisar PRs, leer `docs/contribuir.md` |
+| Entrega 2 | RF-08 (JWT por rol), Dockerfile, `compose.yaml`, `release.yml`, `/version`, CHANGELOG y `v0.2.0` | RF-02 y RF-03 (API de disponibilidad y reservas) y sus pantallas: login, búsqueda, reserva, calendario, mis reservas, versión y commit | Revisar PRs; empezar a leer el módulo de reservas |
+| Entrega 3 | Despliegue continuo con smoke test, rollback, `/metrics`, logs JSON, monitor externo, RF-07 (API del panel) y `v0.3.0` | Pantallas de RF-05, RF-06 y RF-07 (panel con gráficas) | RF-05 dotación y minibar, RF-06 recepción (check-in, check-out, cambio de habitación, PDF) y RF-09 prueba de concurrencia |
+| Final | README (con la declaración de IA), CHANGELOG, `v1.0.0` | Pulido visual, vista móvil y guion de la demo | Datos de demo, pruebas de regresión y ensayo de la sustentación |
 
----
+**Cómo leer las secciones 3 a 6:** el detalle técnico de cada tarea sigue valiendo, pero quien la hace es el de la tabla de arriba. En particular, lo que las secciones 3 y 4 asignan a Nicolás (RF-01, RF-04, RF-02, RF-03, RF-09 inicial) pasa a Camilo (RF-01 y RF-04) y a Yully (RF-02 y RF-03). La prueba de concurrencia se escribe junto con RF-03, y Nicolás la amplía y la documenta en la Entrega 3.
+
+**Revisores:** a Camilo lo revisa Yully, a Yully la revisa Camilo, y a Nicolás lo revisa quien tenga menos carga en ese momento. Todos revisan PRs de los demás desde ya, para poder explicar cualquier archivo en la sustentación.
 
 ## 2. Fase 0 — Preparación (S0, antes de la Entrega 1)
 
