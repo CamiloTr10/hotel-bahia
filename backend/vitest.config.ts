@@ -8,8 +8,15 @@ export default defineConfig({
     include: ['src/**/*.spec.ts'],
     coverage: {
       include: ['src/**/*.ts'],
-      // main.ts y los módulos no tienen lógica propia; se cubren con e2e
-      exclude: ['src/main.ts', 'src/**/*.module.ts', 'src/**/*.spec.ts'],
+      // sin lógica propia o cubiertos por las pruebas e2e
+      exclude: [
+        'src/main.ts',
+        'src/**/*.module.ts',
+        'src/**/*.spec.ts',
+        'src/**/*.entity.ts',
+        'src/database/migrations/**',
+        'src/database/cli.ts',
+      ],
       thresholds: { branches: 70 },
     },
   },
