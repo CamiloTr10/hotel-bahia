@@ -8,7 +8,9 @@ import {
 import type { RoomType } from '../database/entities/room-type.entity.js';
 import type { FilterRoomTypesDto } from './dto/filter-room-types.dto.js';
 
-export function buildRoomTypeWhere(f: FilterRoomTypesDto): FindOptionsWhere<RoomType> {
+export function buildRoomTypeWhere(
+  f: FilterRoomTypesDto,
+): FindOptionsWhere<RoomType> {
   const { guests, typeId, minPrice, maxPrice } = f;
   if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
     throw new BadRequestException('minPrice no puede ser mayor que maxPrice');

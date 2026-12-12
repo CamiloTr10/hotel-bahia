@@ -9,8 +9,13 @@ import { roomTypes, rooms, users } from './seed-data.js';
  * Carga los datos iniciales. Se puede correr varias veces: lo que ya existe
  * (por nombre, número o correo) no se toca.
  */
-export async function runSeed(ds: DataSource, env: NodeJS.ProcessEnv = process.env) {
-  const faltantes = users.map((u) => u.passwordEnv).filter((name) => !env[name]);
+export async function runSeed(
+  ds: DataSource,
+  env: NodeJS.ProcessEnv = process.env,
+) {
+  const faltantes = users
+    .map((u) => u.passwordEnv)
+    .filter((name) => !env[name]);
   if (faltantes.length) {
     throw new Error(`Faltan variables para el seed: ${faltantes.join(', ')}`);
   }

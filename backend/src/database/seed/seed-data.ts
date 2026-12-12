@@ -32,23 +32,47 @@ export const roomTypes: RoomTypeSeed[] = [
     capacity: 1,
     baseRate: 180000,
     amenities: ['Wi-Fi', 'Aire acondicionado', 'TV', 'Baño privado'],
-    images: ['/assets/habitaciones/sencilla-1.jpg', '/assets/habitaciones/sencilla-2.jpg'],
+    images: [
+      '/assets/habitaciones/sencilla-1.jpg',
+      '/assets/habitaciones/sencilla-2.jpg',
+    ],
   },
   {
     name: 'Doble',
     description: 'Dos camas dobles y balcón con vista al mar.',
     capacity: 3,
     baseRate: 260000,
-    amenities: ['Wi-Fi', 'Aire acondicionado', 'TV', 'Baño privado', 'Minibar', 'Balcón'],
-    images: ['/assets/habitaciones/doble-1.jpg', '/assets/habitaciones/doble-2.jpg'],
+    amenities: [
+      'Wi-Fi',
+      'Aire acondicionado',
+      'TV',
+      'Baño privado',
+      'Minibar',
+      'Balcón',
+    ],
+    images: [
+      '/assets/habitaciones/doble-1.jpg',
+      '/assets/habitaciones/doble-2.jpg',
+    ],
   },
   {
     name: 'Suite',
     description: 'Cama king, sala independiente y jacuzzi.',
     capacity: 4,
     baseRate: 450000,
-    amenities: ['Wi-Fi', 'Aire acondicionado', 'TV', 'Baño privado', 'Minibar', 'Jacuzzi', 'Sala'],
-    images: ['/assets/habitaciones/suite-1.jpg', '/assets/habitaciones/suite-2.jpg'],
+    amenities: [
+      'Wi-Fi',
+      'Aire acondicionado',
+      'TV',
+      'Baño privado',
+      'Minibar',
+      'Jacuzzi',
+      'Sala',
+    ],
+    images: [
+      '/assets/habitaciones/suite-1.jpg',
+      '/assets/habitaciones/suite-2.jpg',
+    ],
   },
 ];
 
@@ -70,7 +94,22 @@ export const rooms: RoomSeed[] = [
 
 // Las contraseñas no van en el repo: se leen de estas variables de entorno
 export const users: UserSeed[] = [
-  { name: 'Administrador', email: 'admin@hotelbahia.test', role: UserRole.ADMIN, passwordEnv: 'SEED_ADMIN_PASSWORD' },
-  { name: 'Recepción', email: 'recepcion@hotelbahia.test', role: UserRole.RECEPCIONISTA, passwordEnv: 'SEED_RECEPCION_PASSWORD' },
-  { name: 'Huésped Demo', email: 'huesped@hotelbahia.test', role: UserRole.HUESPED, passwordEnv: 'SEED_HUESPED_PASSWORD' },
+  {
+    name: 'Administrador',
+    email: 'admin@hotelbahia.test',
+    role: UserRole.ADMIN,
+    passwordEnv: 'SEED_ADMIN_PASSWORD',
+  },
+  {
+    name: 'Recepción',
+    email: 'recepcion@hotelbahia.test',
+    role: UserRole.RECEPCIONISTA,
+    passwordEnv: 'SEED_RECEPCION_PASSWORD',
+  },
+  {
+    name: 'Huésped Demo',
+    email: 'huesped@hotelbahia.test',
+    role: UserRole.HUESPED,
+    passwordEnv: 'SEED_HUESPED_PASSWORD',
+  },
 ];

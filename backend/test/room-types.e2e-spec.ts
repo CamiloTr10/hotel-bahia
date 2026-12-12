@@ -46,10 +46,14 @@ describe('Catálogo /room-types (e2e)', () => {
   });
 
   it('filtra por rango de precio', async () => {
-    const res = await get('/room-types?minPrice=200000&maxPrice=300000').expect(200);
+    const res = await get('/room-types?minPrice=200000&maxPrice=300000').expect(
+      200,
+    );
     const tipos = res.body as TipoResp[];
 
-    expect(tipos.every((t) => t.baseRate >= 200000 && t.baseRate <= 300000)).toBe(true);
+    expect(
+      tipos.every((t) => t.baseRate >= 200000 && t.baseRate <= 300000),
+    ).toBe(true);
   });
 
   it('400 con filtros inválidos', async () => {
