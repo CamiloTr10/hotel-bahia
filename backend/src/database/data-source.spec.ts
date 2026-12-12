@@ -13,6 +13,9 @@ describe('databaseOptions', () => {
 
   it('nunca sincroniza el esquema solo', () => {
     process.env.DATABASE_URL = 'postgresql://u:p@localhost:5432/db';
-    expect(databaseOptions()).toMatchObject({ type: 'postgres', synchronize: false });
+    expect(databaseOptions()).toMatchObject({
+      type: 'postgres',
+      synchronize: false,
+    });
   });
 });

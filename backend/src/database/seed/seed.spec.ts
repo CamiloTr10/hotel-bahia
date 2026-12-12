@@ -45,11 +45,19 @@ function fakeManager(correosExistentes: string[]) {
   };
   const m = {
     createQueryBuilder: () => builder,
-    find: vi.fn().mockResolvedValue(roomTypes.map((t, i) => ({ id: i + 1, name: t.name }))),
-    existsBy: vi.fn((_e, where: { email: string }) => Promise.resolve(correosExistentes.includes(where.email))),
+    find: vi
+      .fn()
+      .mockResolvedValue(
+        roomTypes.map((t, i) => ({ id: i + 1, name: t.name })),
+      ),
+    existsBy: vi.fn((_e, where: { email: string }) =>
+      Promise.resolve(correosExistentes.includes(where.email)),
+    ),
     insert: vi.fn(),
   };
-  const ds = { transaction: (fn: (mgr: typeof m) => Promise<void>) => fn(m) } as unknown as DataSource;
+  const ds = {
+    transaction: (fn: (mgr: typeof m) => Promise<void>) => fn(m),
+  } as unknown as DataSource;
   return { ds, m, values };
 }
 
@@ -70,7 +78,10 @@ describe('runSeed', () => {
   });
 
   it('no vuelve a crear usuarios que ya existen', async () => {
-    const { ds, m } = fakeManager(['admin@hotelbahia.test', 'huesped@hotelbahia.test']);
+    const { ds, m } = fakeManager([
+      'admin@hotelbahia.test',
+      'huesped@hotelbahia.test',
+    ]);
     await runSeed(ds, passwords);
     expect(m.insert).toHaveBeenCalledTimes(1);
   });

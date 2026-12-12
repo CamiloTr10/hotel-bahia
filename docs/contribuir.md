@@ -33,10 +33,7 @@ Los trabajos de backend y frontend se saltan solos mientras la carpeta no tenga 
 
 **backend/package.json**: `lint`, `test:cov`, `test:e2e`, `build`, `migration:run` y `seed`.
 
-NestJS 12 crea el proyecto con Vitest (no Jest), módulos ESM y oxlint como linter. El enunciado pide **ESLint**, así que `lint` se cambia a ESLint (issue #2). Al crear el backend con `nest new`:
-
-- Borrar lo que el generador agrega y no usamos: `AGENTS.md`, `CLAUDE.md`, las carpetas `.agents/` y `.claude/`, y el módulo `@nestjs/observe` de `app.module.ts` y `main.ts` (pide una cuenta externa y trae claves de ejemplo).
-- No usar `--skip-install`: el `package-lock.json` tiene que subirse, el CI usa `npm ci`.
+El backend usa NestJS 12 con Vitest (no Jest), módulos ESM y ESLint. Cómo levantarlo en local: `backend/README.md`. Rutas de la API: `docs/api.md`.
 
 **frontend/package.json**: `lint`, `test:ci` y `build`.
 `test:ci` debe correr las pruebas una sola vez y sin abrir navegador. Con Karma:
