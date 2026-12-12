@@ -8,7 +8,9 @@ describe('buildRoomTypeWhere', () => {
   });
 
   it('huéspedes: tipos con capacidad suficiente', () => {
-    expect(buildRoomTypeWhere({ guests: 3 })).toEqual({ capacity: MoreThanOrEqual(3) });
+    expect(buildRoomTypeWhere({ guests: 3 })).toEqual({
+      capacity: MoreThanOrEqual(3),
+    });
   });
 
   it('filtra por tipo', () => {
@@ -22,11 +24,15 @@ describe('buildRoomTypeWhere', () => {
   });
 
   it('solo precio mínimo', () => {
-    expect(buildRoomTypeWhere({ minPrice: 200 })).toEqual({ baseRate: MoreThanOrEqual(200) });
+    expect(buildRoomTypeWhere({ minPrice: 200 })).toEqual({
+      baseRate: MoreThanOrEqual(200),
+    });
   });
 
   it('solo precio máximo', () => {
-    expect(buildRoomTypeWhere({ maxPrice: 200 })).toEqual({ baseRate: LessThanOrEqual(200) });
+    expect(buildRoomTypeWhere({ maxPrice: 200 })).toEqual({
+      baseRate: LessThanOrEqual(200),
+    });
   });
 
   it('rechaza un mínimo mayor que el máximo', () => {
