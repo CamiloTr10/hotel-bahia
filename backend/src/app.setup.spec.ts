@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import { configureApp } from './app.setup.js';
 
 function fakeApp() {
-  return { enableCors: vi.fn(), enableShutdownHooks: vi.fn() };
+  return { enableCors: vi.fn(), useGlobalPipes: vi.fn(), enableShutdownHooks: vi.fn() };
 }
 
 describe('configureApp', () => {
