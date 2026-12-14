@@ -2,8 +2,9 @@ import bcrypt from 'bcrypt';
 import type { DataSource } from 'typeorm';
 import { RoomType } from '../entities/room-type.entity.js';
 import { Room } from '../entities/room.entity.js';
+import { Season } from '../entities/season.entity.js';
 import { User } from '../entities/user.entity.js';
-import { roomTypes, rooms, users } from './seed-data.js';
+import { roomTypes, rooms, seasons, users } from './seed-data.js';
 
 /**
  * Carga los datos iniciales. Se puede correr varias veces: lo que ya existe
@@ -46,6 +47,11 @@ export async function runSeed(
       )
       .orIgnore()
       .execute();
+
+    for (const season of seasons) {
+      if (await m.existsBy(Season, { name: season.name })) continue;
+      await m.insert(Season, season);
+    }
 
     for (const u of users) {
       const existe = await m.existsBy(User, { email: u.email });

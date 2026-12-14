@@ -17,6 +17,13 @@ export interface RoomSeed {
   status: RoomStatus;
 }
 
+export interface SeasonSeed {
+  name: string;
+  startDate: string;
+  endDate: string;
+  surchargePct: number;
+}
+
 export interface UserSeed {
   name: string;
   email: string;
@@ -111,5 +118,33 @@ export const users: UserSeed[] = [
     email: 'huesped@hotelbahia.test',
     role: UserRole.HUESPED,
     passwordEnv: 'SEED_HUESPED_PASSWORD',
+  },
+];
+
+// Temporadas altas (RF-03): las noches dentro del rango llevan recargo
+export const seasons: SeasonSeed[] = [
+  {
+    name: 'Fin de año 2026',
+    startDate: '2026-12-15',
+    endDate: '2027-01-15',
+    surchargePct: 25,
+  },
+  {
+    name: 'Semana Santa 2027',
+    startDate: '2027-03-21',
+    endDate: '2027-03-28',
+    surchargePct: 20,
+  },
+  {
+    name: 'Mitad de año 2027',
+    startDate: '2027-06-15',
+    endDate: '2027-07-15',
+    surchargePct: 15,
+  },
+  {
+    name: 'Fin de año 2027',
+    startDate: '2027-12-15',
+    endDate: '2028-01-15',
+    surchargePct: 25,
   },
 ];
