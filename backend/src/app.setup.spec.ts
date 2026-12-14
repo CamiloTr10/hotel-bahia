@@ -3,6 +3,7 @@ import { configureApp } from './app.setup.js';
 
 function fakeApp() {
   return {
+    use: vi.fn(),
     enableCors: vi.fn(),
     useGlobalPipes: vi.fn(),
     enableShutdownHooks: vi.fn(),
