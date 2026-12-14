@@ -1,4 +1,5 @@
 import { RoomStatus } from '../entities/room.entity.js';
+import { StockKind } from '../entities/stock.entity.js';
 import { UserRole } from '../entities/user.entity.js';
 
 export interface RoomTypeSeed {
@@ -148,3 +149,38 @@ export const seasons: SeasonSeed[] = [
     surchargePct: 25,
   },
 ];
+
+// Dotación (RF-05). Toallas y kits en todas; minibar en dobles y suites.
+export const stockItems = [
+  { name: 'Toallas', kind: StockKind.TOALLA, price: 0, quantity: 4, min: 2 },
+  { name: 'Kit de aseo', kind: StockKind.KIT, price: 0, quantity: 2, min: 1 },
+  {
+    name: 'Agua 600 ml',
+    kind: StockKind.MINIBAR,
+    price: 5000,
+    quantity: 4,
+    min: 1,
+  },
+  {
+    name: 'Gaseosa',
+    kind: StockKind.MINIBAR,
+    price: 6000,
+    quantity: 4,
+    min: 1,
+  },
+  {
+    name: 'Cerveza',
+    kind: StockKind.MINIBAR,
+    price: 9000,
+    quantity: 4,
+    min: 1,
+  },
+  {
+    name: 'Papas fritas',
+    kind: StockKind.MINIBAR,
+    price: 7000,
+    quantity: 3,
+    min: 1,
+  },
+];
+export const tiposConMinibar = ['Doble', 'Suite'];
