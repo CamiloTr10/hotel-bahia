@@ -11,12 +11,7 @@
     <div class="filter-grid">
       <div class="filter-field">
         <label for="guests">Número de huéspedes</label>
-        <input
-          id="guests"
-          type="number"
-          min="1"
-          [(ngModel)]="guests"
-        />
+        <input id="guests" type="number" min="1" [(ngModel)]="guests" />
       </div>
 
       <div class="filter-field">
@@ -31,36 +26,22 @@
 
       <div class="filter-field">
         <label for="minPrice">Precio mínimo</label>
-        <input
-          id="minPrice"
-          type="number"
-          min="0"
-          placeholder="Desde"
-          [(ngModel)]="minPrice"
-        />
+        <input id="minPrice" type="number" min="0" placeholder="Desde" [(ngModel)]="minPrice" />
       </div>
 
       <div class="filter-field">
         <label for="maxPrice">Precio máximo</label>
-        <input
-          id="maxPrice"
-          type="number"
-          min="0"
-          placeholder="Hasta"
-          [(ngModel)]="maxPrice"
-        />
+        <input id="maxPrice" type="number" min="0" placeholder="Hasta" [(ngModel)]="maxPrice" />
       </div>
     </div>
     @if (filterError) {
-    <p class="filter-error" role="alert">
+      <p class="filter-error" role="alert">
         {{ filterError }}
-    </p>
+      </p>
     }
     <div class="filter-actions">
       <button type="button" (click)="applyFilters()">Aplicar filtros</button>
-      <button type="button" class="clear-button" (click)="clearFilters()">
-        Limpiar filtros
-      </button>
+      <button type="button" class="clear-button" (click)="clearFilters()">Limpiar filtros</button>
     </div>
   </section>
 
@@ -78,11 +59,7 @@
         @for (room of roomTypes; track room.id) {
           <article class="room-card">
             @if (room.images && room.images.length > 0) {
-              <img
-                class="room-image"
-                [src]="room.images[0]"
-                [alt]="'Habitación ' + room.name"
-              />
+              <img class="room-image" [src]="room.images[0]" [alt]="'Habitación ' + room.name" />
             } @else {
               <div class="room-image-placeholder" aria-label="Imagen no disponible">
                 Imagen no disponible
@@ -96,7 +73,7 @@
               <p><strong>Capacidad:</strong> {{ room.capacity }} huéspedes</p>
 
               <p class="room-price">
-                {{ room.baseRate | currency:'COP':'symbol-narrow':'1.0-0' }}
+                {{ room.baseRate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
                 <span>por noche</span>
               </p>
 

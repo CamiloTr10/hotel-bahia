@@ -41,8 +41,7 @@ export class Catalog implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error =
-          'No fue posible cargar las habitaciones. Intenta nuevamente más tarde.';
+        this.error = 'No fue posible cargar las habitaciones. Intenta nuevamente más tarde.';
         this.loading = false;
       },
     });
@@ -66,18 +65,12 @@ export class Catalog implements OnInit {
       return;
     }
 
-    if (
-      this.minPrice !== null &&
-      this.maxPrice !== null &&
-      this.minPrice > this.maxPrice
-    ) {
-      this.filterError =
-        'El precio mínimo no puede ser mayor que el precio máximo.';
+    if (this.minPrice !== null && this.maxPrice !== null && this.minPrice > this.maxPrice) {
+      this.filterError = 'El precio mínimo no puede ser mayor que el precio máximo.';
       return;
     }
 
-    let params = new HttpParams()
-      .set('guests', this.guests);
+    let params = new HttpParams().set('guests', this.guests);
 
     if (this.typeId !== null) {
       params = params.set('typeId', this.typeId);
@@ -100,8 +93,7 @@ export class Catalog implements OnInit {
         this.loading = false;
       },
       error: () => {
-        this.error =
-          'No fue posible aplicar los filtros. Intenta nuevamente.';
+        this.error = 'No fue posible aplicar los filtros. Intenta nuevamente.';
         this.loading = false;
       },
     });
