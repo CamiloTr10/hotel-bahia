@@ -1,0 +1,169 @@
+<section class="rooms-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">Administración</p>
+      <h1>Habitaciones</h1>
+      <p class="subtitle">
+        Gestiona las habitaciones, sus tipos y sus estados.
+      </p>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert error">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert success">
+      {{ successMessage }}
+    </div>
+  }
+
+  <section class="form-card">
+    <h2>{{ editingId ? 'Editar habitación' : 'Registrar habitación' }}</h2>
+
+    <form (ngSubmit)="saveRoom()" #roomForm="ngForm">
+      <div class="form-grid">
+        <label>
+          Número de habitación
+          <input
+            type="text"
+            name="number"
+            [(ngModel)]="form.number"
+            placeholder="Ej. 101"
+            maxlength="4"
+            pattern="[0-9]{3,4}"
+            required
+          />
+        </label>
+
+        <label>
+          Piso
+          <input
+            type="number"
+            name="floor"
+            [(ngModel)]="form.floor"
+            min="0"
+            step="1"
+            required
+          />
+        </label>
+
+        <label>
+          Tipo de habitación
+          <select
+            name="roomTypeId"
+            [(ngModel)]="form.roomTypeId"
+            required
+          >
+            <option [ngValue]="0" disabled>Selecciona un tipo</option>
+            @for (type of roomTypes; track type.id) {
+              <option [ngValue]="type.id">
+                {{ type.name }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" [disabled]="saving || roomForm.invalid">
+          {{ saving ? 'Guardando...' : editingId ? 'Actualizar' : 'Registrar' }}
+        </button>
+
+        @if (editingId) {
+          <button
+            type="button"
+            class="secondary"
+            (click)="cancelEdit()"
+          >
+            Cancelar edición
+          </button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="table-card">
+    <div class="table-header">
+      <div>
+        <h2>Listado de habitaciones</h2>
+        <p>{{ rooms.length }} habitaciones registradas</p>
+      </div>
+
+      <button type="button" class="secondary" (click)="loadRooms()">
+        Actualizar listado
+      </button>
+    </div>
+
+    @if (loading) {
+      <div class="empty-state">
+        Cargando habitaciones...
+      </div>
+    }
+
+    @if (!loading && rooms.length === 0) {
+      <div class="empty-state">
+        No hay habitaciones registradas.
+      </div>
+    }
+
+    @if (!loading && rooms.length > 0) {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Número</th>
+              <th>Piso</th>
+              <th>Tipo</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (room of rooms; track room.id) {
+              <tr>
+                <td class="room-number">{{ room.number }}</td>
+                <td>{{ room.floor }}</td>
+                <td>{{ typeName(room) }}</td>
+                <td>
+                  <select
+                    [ngModel]="room.status"
+                    [ngModelOptions]="{ standalone: true }"
+                    (ngModelChange)="changeStatus(room, $event)"
+                  >
+                    @for (status of statuses; track status) {
+                      <option [ngValue]="status">
+                        {{ statusLabel(status) }}
+                      </option>
+                    }
+                  </select>
+                </td>
+                <td class="actions">
+                  <button
+                    type="button"
+                    class="edit-button"
+                    (click)="editRoom(room)"
+                  >
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-button"
+                    (click)="deleteRoom(room)"
+                  >
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>
