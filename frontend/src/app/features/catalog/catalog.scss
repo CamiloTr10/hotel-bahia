@@ -31,7 +31,10 @@
   h1 {
     margin: 0 0 16px;
     color: #17324d;
-    font: 700 clamp(2.1rem, 5vw, 3.4rem) Georgia, 'Times New Roman', serif;
+    font:
+      700 clamp(2.1rem, 5vw, 3.4rem) Georgia,
+      'Times New Roman',
+      serif;
     line-height: 1.15;
   }
 
@@ -55,7 +58,10 @@
   h2 {
     margin: 0 0 25px;
     color: #17324d;
-    font: 1.5rem Georgia, 'Times New Roman', serif;
+    font:
+      1.5rem Georgia,
+      'Times New Roman',
+      serif;
   }
 }
 
@@ -88,8 +94,13 @@
     background: #fff;
     border: 1px solid #d6dce1;
     border-radius: 8px;
-    font: 0.95rem Arial, Helvetica, sans-serif;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    font:
+      0.95rem Arial,
+      Helvetica,
+      sans-serif;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
 
     &:hover {
       border-color: #9eacb8;
@@ -130,9 +141,14 @@
     background: #17324d;
     border: 1px solid #17324d;
     border-radius: 8px;
-    font: 600 0.9rem Arial, Helvetica, sans-serif;
+    font:
+      600 0.9rem Arial,
+      Helvetica,
+      sans-serif;
     cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
+    transition:
+      background 0.2s,
+      transform 0.2s;
 
     &:hover {
       background: #315a78;
@@ -160,7 +176,10 @@
   h2 {
     margin: 0 0 25px;
     color: #17324d;
-    font: 1.9rem Georgia, 'Times New Roman', serif;
+    font:
+      1.9rem Georgia,
+      'Times New Roman',
+      serif;
   }
 
   [role='status'] {
@@ -180,7 +199,9 @@
   border: 1px solid #e7eaed;
   border-radius: 14px;
   box-shadow: 0 5px 20px rgb(23 50 77 / 5%);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover {
     transform: translateY(-5px);
@@ -213,7 +234,10 @@
   h3 {
     margin: 0 0 12px;
     color: #17324d;
-    font: 1.35rem Georgia, 'Times New Roman', serif;
+    font:
+      1.35rem Georgia,
+      'Times New Roman',
+      serif;
   }
 
   p {

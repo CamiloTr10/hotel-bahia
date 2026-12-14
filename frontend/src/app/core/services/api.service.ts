@@ -1,8 +1,4 @@
-
-import {
-    HttpClient,
-    HttpParams,
-} from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -18,10 +14,7 @@ export class ApiService {
     return `${this.baseUrl}/${endpoint.replace(/^\//, '')}`;
   }
 
-  get<T>(
-    endpoint: string,
-    params?: HttpParams,
-  ): Observable<T> {
+  get<T>(endpoint: string, params?: HttpParams): Observable<T> {
     return this.http.get<T>(this.buildUrl(endpoint), { params });
   }
 
