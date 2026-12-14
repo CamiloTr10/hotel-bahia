@@ -41,8 +41,8 @@ export const roomTypes: RoomTypeSeed[] = [
     baseRate: 180000,
     amenities: ['Wi-Fi', 'Aire acondicionado', 'TV', 'Baño privado'],
     images: [
-      '/assets/habitaciones/sencilla-1.jpg',
-      '/assets/habitaciones/sencilla-2.jpg',
+      'assets/habitaciones/sencilla-1.jpg',
+      'assets/habitaciones/sencilla-2.jpg',
     ],
   },
   {
@@ -59,8 +59,8 @@ export const roomTypes: RoomTypeSeed[] = [
       'Balcón',
     ],
     images: [
-      '/assets/habitaciones/doble-1.jpg',
-      '/assets/habitaciones/doble-2.jpg',
+      'assets/habitaciones/doble-1.jpg',
+      'assets/habitaciones/doble-2.jpg',
     ],
   },
   {
@@ -78,8 +78,8 @@ export const roomTypes: RoomTypeSeed[] = [
       'Sala',
     ],
     images: [
-      '/assets/habitaciones/suite-1.jpg',
-      '/assets/habitaciones/suite-2.jpg',
+      'assets/habitaciones/suite-1.jpg',
+      'assets/habitaciones/suite-2.jpg',
     ],
   },
 ];
