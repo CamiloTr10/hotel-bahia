@@ -1,0 +1,83 @@
+# Publica una release por cada etiqueta v* (SemVer):
+#   - hotel-bahia-<version>.zip con el build del backend y del frontend
+#   - SHA256SUMS.txt para verificar el zip
+#   - notas sacadas de la sección de esa versión en CHANGELOG.md
+#   - imagen de la API en GHCR con la etiqueta de la versión
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Versión
+        id: v
+        run: |
+          echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}-api" >> "$GITHUB_OUTPUT"
+
+      - name: Build del backend
+        working-directory: backend
+        run: npm ci && npm run build
+
+      - name: Build del frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+
+      - name: Empaquetar
+        run: |
+          mkdir -p paquete/backend paquete/frontend
+          cp -r backend/dist backend/package.json backend/package-lock.json backend/Dockerfile backend/docker-entrypoint.sh paquete/backend/
+          cp -r frontend/dist paquete/frontend/
+          cp compose.yaml CHANGELOG.md README.md .env.example paquete/
+          (cd paquete && zip -qr "../hotel-bahia-${{ steps.v.outputs.version }}.zip" .)
+          sha256sum "hotel-bahia-${{ steps.v.outputs.version }}.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Notas desde el CHANGELOG
+        run: |
+          awk -v v="${{ steps.v.outputs.version }}" '
+            /^## \[/ { dentro = index($0, "[" v "]") > 0; next }
+            dentro { print }
+          ' CHANGELOG.md > notas.md
+          test -s notas.md || echo "Ver CHANGELOG.md" > notas.md
+          cat notas.md
+
+      - name: Login en GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Imagen de la API con la etiqueta de la versión
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.v.outputs.image }}:${{ steps.v.outputs.tag }}
+          build-args: |
+            APP_VERSION=${{ steps.v.outputs.version }}
+            GIT_COMMIT=${{ github.sha }}
+
+      - name: Crear la release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" \
+            "hotel-bahia-${{ steps.v.outputs.version }}.zip" SHA256SUMS.txt \
+            --title "${{ steps.v.outputs.tag }}" --notes-file notas.md
