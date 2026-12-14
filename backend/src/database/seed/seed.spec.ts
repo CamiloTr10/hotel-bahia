@@ -1,5 +1,7 @@
 import type { DataSource } from 'typeorm';
-import { roomTypes, rooms, users } from './seed-data.js';
+import { Season } from '../entities/season.entity.js';
+import { User } from '../entities/user.entity.js';
+import { roomTypes, rooms, seasons, users } from './seed-data.js';
 import { runSeed } from './seed.js';
 
 describe('datos semilla', () => {
@@ -71,8 +73,13 @@ describe('runSeed', () => {
     expect(habitaciones).toHaveLength(15);
     expect(habitaciones.find((h) => h.number === '301')?.roomTypeId).toBe(3);
 
-    expect(m.insert).toHaveBeenCalledTimes(3);
-    const admin = m.insert.mock.calls[0][1] as { passwordHash: string };
+    const usuarios = m.insert.mock.calls.filter((c) => c[0] === User);
+    expect(usuarios).toHaveLength(3);
+    const admin = usuarios[0][1] as { passwordHash: string };
+    // y las temporadas altas
+    expect(m.insert.mock.calls.filter((c) => c[0] === Season)).toHaveLength(
+      seasons.length,
+    );
     expect(admin.passwordHash).toMatch(/^\$2b\$/);
     expect(admin.passwordHash).not.toBe('a');
   });
@@ -83,7 +90,7 @@ describe('runSeed', () => {
       'huesped@hotelbahia.test',
     ]);
     await runSeed(ds, passwords);
-    expect(m.insert).toHaveBeenCalledTimes(1);
+    expect(m.insert.mock.calls.filter((c) => c[0] === User)).toHaveLength(1);
   });
 
   it('no arranca si falta alguna contraseña', async () => {
