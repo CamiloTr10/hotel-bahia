@@ -8,6 +8,12 @@ name: release
 on:
   push:
     tags: ['v*']
+  # para publicar la release de una etiqueta que ya existía (ej. v0.1.0)
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: 'Etiqueta existente (ej. v0.1.0)'
+        required: true
 
 permissions:
   contents: write
@@ -18,6 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.etiqueta || github.ref }}
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -25,9 +34,11 @@ jobs:
 
       - name: Versión
         id: v
+        env:
+          TAG: ${{ inputs.etiqueta || github.ref_name }}
         run: |
-          echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
           echo "image=ghcr.io/${GITHUB_REPOSITORY,,}-api" >> "$GITHUB_OUTPUT"
 
       - name: Build del backend
@@ -41,9 +52,12 @@ jobs:
       - name: Empaquetar
         run: |
           mkdir -p paquete/backend paquete/frontend
-          cp -r backend/dist backend/package.json backend/package-lock.json backend/Dockerfile backend/docker-entrypoint.sh paquete/backend/
+          cp -r backend/dist backend/package.json backend/package-lock.json paquete/backend/
           cp -r frontend/dist paquete/frontend/
-          cp compose.yaml CHANGELOG.md README.md .env.example paquete/
+          cp compose.yaml README.md .env.example paquete/
+          # las versiones viejas no tenían estos archivos
+          for f in backend/Dockerfile backend/docker-entrypoint.sh; do [ -f "$f" ] && cp "$f" paquete/backend/; done
+          git show origin/main:CHANGELOG.md > paquete/CHANGELOG.md
           (cd paquete && zip -qr "../hotel-bahia-${{ steps.v.outputs.version }}.zip" .)
           sha256sum "hotel-bahia-${{ steps.v.outputs.version }}.zip" > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -53,11 +67,12 @@ jobs:
           awk -v v="${{ steps.v.outputs.version }}" '
             /^## \[/ { dentro = index($0, "[" v "]") > 0; next }
             dentro { print }
-          ' CHANGELOG.md > notas.md
+          ' paquete/CHANGELOG.md > notas.md
           test -s notas.md || echo "Ver CHANGELOG.md" > notas.md
           cat notas.md
 
       - name: Login en GHCR
+        if: hashFiles('backend/Dockerfile') != ''
         uses: docker/login-action@v3
         with:
           registry: ghcr.io
@@ -65,6 +80,7 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Imagen de la API con la etiqueta de la versión
+        if: hashFiles('backend/Dockerfile') != ''
         uses: docker/build-push-action@v6
         with:
           context: backend
@@ -78,6 +94,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${{ steps.v.outputs.tag }}" \
+          gh release create "${{ steps.v.outputs.tag }}" --verify-tag \
             "hotel-bahia-${{ steps.v.outputs.version }}.zip" SHA256SUMS.txt \
             --title "${{ steps.v.outputs.tag }}" --notes-file notas.md
