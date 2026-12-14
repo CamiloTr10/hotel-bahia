@@ -1,0 +1,71 @@
+<section class="page page--wide">
+  <h1>Panel administrativo</h1>
+
+  @if (error()) {
+    <p class="alert alert--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (datos(); as d) {
+    <div class="stats">
+      <div class="card stat">
+        <span>Ocupación hoy</span><strong>{{ d.occupancyToday }} %</strong>
+      </div>
+      <div class="card stat">
+        <span>Habitaciones</span><strong>{{ d.totalRooms }}</strong>
+      </div>
+      <div class="card stat">
+        <span>Ingresos 12 meses</span><strong>{{ pesos(ingresosAnio()) }}</strong>
+      </div>
+      <div class="card stat" [class.stat--warn]="d.lowStockAlerts > 0">
+        <span>Alertas de existencias</span><strong>{{ d.lowStockAlerts }}</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Ocupación diaria (últimos 30 días)</h2>
+      <div class="bars" role="img" aria-label="Porcentaje de ocupación por día">
+        @for (o of d.dailyOccupancy; track o.day) {
+          <div
+            class="bar"
+            [style.height.%]="o.rate"
+            [title]="o.day + ': ' + o.rate + ' % (' + o.occupied + ' hab.)'"
+          ></div>
+        }
+      </div>
+      <p class="small muted">{{ d.dailyOccupancy[0]?.day }} → {{ d.dailyOccupancy.at(-1)?.day }}</p>
+    </div>
+
+    <div class="two-cols">
+      <div class="card">
+        <h2>Ingresos por mes</h2>
+        <ul class="hbars">
+          @for (m of d.monthlyRevenue; track m.month) {
+            <li>
+              <span>{{ mesCorto(m.month) }}</span>
+              <div class="hbar" [style.width.%]="(m.revenue / maxIngreso()) * 100"></div>
+              <span class="small">{{ pesos(m.revenue) }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Reservas por estado</h2>
+        <ul class="hbars">
+          @for (e of d.reservationsByStatus; track e.status) {
+            <li>
+              <span>{{ estados[e.status] }}</span>
+              <div
+                class="hbar hbar--{{ e.status }}"
+                [style.width.%]="(e.total / maxEstado()) * 100"
+              ></div>
+              <span class="small">{{ e.total }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+  } @else if (!error()) {
+    <p class="muted">Cargando…</p>
+  }
+</section>
