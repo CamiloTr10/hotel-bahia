@@ -1,0 +1,63 @@
+<section class="page">
+  <h1>Reservar</h1>
+  <p class="muted">Elige las fechas y el número de huéspedes para ver qué hay libre.</p>
+
+  <form class="card form form--row" (ngSubmit)="buscar()">
+    <label>
+      Llegada
+      <input name="checkIn" type="date" [min]="hoy" [(ngModel)]="checkIn" required />
+    </label>
+    <label>
+      Salida
+      <input name="checkOut" type="date" [min]="checkIn" [(ngModel)]="checkOut" required />
+    </label>
+    <label>
+      Huéspedes
+      <input name="guests" type="number" min="1" max="10" [(ngModel)]="guests" required />
+    </label>
+    <button class="btn" type="submit" [disabled]="buscando()">Buscar</button>
+  </form>
+
+  @if (error()) {
+    <p class="alert alert--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (creada(); as r) {
+    <div class="card highlight">
+      <h2>Reserva {{ r.code }} creada</h2>
+      <p>
+        Del {{ r.checkIn }} al {{ r.checkOut }} · {{ r.guests }} huésped(es) · Total
+        <strong>{{ pesos(r.total) }}</strong>
+      </p>
+      <p class="muted">
+        Queda pendiente hasta que la confirmes. Puedes cancelar sin costo hasta 48 horas antes de la
+        llegada.
+      </p>
+      <button class="btn" type="button" (click)="confirmar(r)">Confirmar reserva</button>
+    </div>
+  }
+
+  @if (resultados(); as lista) {
+    @if (lista.length === 0) {
+      <p class="alert">No hay habitaciones libres para esas fechas. Prueba con otras.</p>
+    }
+    <div class="grid">
+      @for (a of lista; track a.roomType.id) {
+        <article class="card">
+          @if (a.roomType.images[0]) {
+            <img class="card__img" [src]="a.roomType.images[0]" [alt]="a.roomType.name" />
+          }
+          <h2>{{ a.roomType.name }}</h2>
+          <p class="muted">
+            Hasta {{ a.roomType.capacity }} personas · {{ a.available }} disponible(s)
+          </p>
+          <p>
+            {{ a.nights }} noche(s): <strong>{{ pesos(a.total) }}</strong>
+          </p>
+          <p class="muted small">Incluye recargo de temporada alta si aplica.</p>
+          <button class="btn" type="button" (click)="reservar(a)">Reservar</button>
+        </article>
+      }
+    </div>
+  }
+</section>

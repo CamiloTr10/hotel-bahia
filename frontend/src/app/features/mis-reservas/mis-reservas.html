@@ -1,0 +1,63 @@
+<section class="page">
+  <h1>Mis reservas</h1>
+
+  @if (error()) {
+    <p class="alert alert--error" role="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="muted">Cargando…</p>
+  } @else if (reservas().length === 0) {
+    <p class="alert">Aún no tienes reservas. <a routerLink="/reservar">Haz una aquí</a>.</p>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Habitación</th>
+            <th>Fechas</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th><span class="sr-only">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of reservas(); track r.id) {
+            <tr>
+              <td>{{ r.code }}</td>
+              <td>{{ r.room?.number }} · {{ r.room?.roomType?.name }}</td>
+              <td>{{ r.checkIn }} → {{ r.checkOut }}</td>
+              <td>
+                {{ pesos(r.total) }}
+                @if (r.cancellationFee > 0) {
+                  <span class="small muted">(cargo {{ pesos(r.cancellationFee) }})</span>
+                }
+              </td>
+              <td>
+                <span class="badge badge--{{ r.status }}">{{ estados[r.status] }}</span>
+              </td>
+              <td class="actions">
+                @if (r.status === 'PENDIENTE') {
+                  <button class="btn btn--small" type="button" (click)="confirmar(r)">
+                    Confirmar
+                  </button>
+                }
+                @if (r.status === 'PENDIENTE' || r.status === 'CONFIRMADA') {
+                  <button class="btn btn--small btn--ghost" type="button" (click)="cancelar(r)">
+                    Cancelar
+                  </button>
+                }
+                @if (r.status === 'EN_CURSO' || r.status === 'FINALIZADA') {
+                  <button class="btn btn--small btn--ghost" type="button" (click)="cuenta(r)">
+                    Cuenta PDF
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

@@ -150,9 +150,7 @@ describe('Catalog', () => {
   });
 
   it('should display an error when the API request fails', () => {
-    getSpy.mockReturnValue(
-      throwError(() => new Error('Server error')),
-    );
+    getSpy.mockReturnValue(throwError(() => new Error('Server error')));
 
     component.loadRoomTypes();
 

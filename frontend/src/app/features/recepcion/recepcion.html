@@ -1,0 +1,221 @@
+<section class="page page--wide">
+  <h1>Recepción</h1>
+
+  <div class="tabs" role="tablist">
+    <button
+      role="tab"
+      type="button"
+      [attr.aria-selected]="vista() === 'reservas'"
+      (click)="vista.set('reservas')"
+    >
+      Reservas
+    </button>
+    <button
+      role="tab"
+      type="button"
+      [attr.aria-selected]="vista() === 'calendario'"
+      (click)="vista.set('calendario'); cargarCalendario()"
+    >
+      Calendario de ocupación
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="alert alert--error" role="alert">{{ error() }}</p>
+  }
+  @if (aviso()) {
+    <p class="alert alert--ok" role="status">{{ aviso() }}</p>
+  }
+
+  @if (vista() === 'reservas') {
+    <form class="card form form--row" (ngSubmit)="cargar()">
+      <label>
+        Estado
+        <select name="estado" [(ngModel)]="filtroEstado">
+          <option value="">Todos</option>
+          @for (e of listaEstados; track e) {
+            <option [value]="e">{{ estados[e] }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Código
+        <input name="codigo" [(ngModel)]="filtroCodigo" placeholder="HB-…" />
+      </label>
+      <button class="btn" type="submit">Filtrar</button>
+    </form>
+
+    <div class="split">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Código</th>
+              <th>Huésped</th>
+              <th>Hab.</th>
+              <th>Fechas</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of reservas(); track r.id) {
+              <tr
+                class="clickable"
+                [class.selected]="seleccionada()?.id === r.id"
+                tabindex="0"
+                (click)="seleccionar(r)"
+                (keydown.enter)="seleccionar(r)"
+              >
+                <td>{{ r.code }}</td>
+                <td>{{ r.user?.name }}</td>
+                <td>{{ r.room?.number }}</td>
+                <td>{{ r.checkIn }} → {{ r.checkOut }}</td>
+                <td>
+                  <span class="badge badge--{{ r.status }}">{{ estados[r.status] }}</span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="muted">No hay reservas con ese filtro.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (seleccionada(); as r) {
+        <aside class="card detail">
+          <h2>{{ r.code }}</h2>
+          <p>
+            {{ r.user?.name }} · {{ r.guests }} huésped(es)<br />
+            Habitación {{ r.room?.number }} ({{ r.room?.roomType?.name }})<br />
+            {{ r.checkIn }} → {{ r.checkOut }} · {{ pesos(r.total) }}
+          </p>
+
+          <div class="actions">
+            @if (r.status === 'PENDIENTE') {
+              <button class="btn btn--small" type="button" (click)="accion(r, 'confirm')">
+                Confirmar
+              </button>
+            }
+            @if (r.status === 'CONFIRMADA') {
+              <button class="btn btn--small" type="button" (click)="accion(r, 'check-in')">
+                Check-in
+              </button>
+            }
+            @if (r.status === 'EN_CURSO') {
+              <button class="btn btn--small" type="button" (click)="accion(r, 'check-out')">
+                Check-out
+              </button>
+            }
+            @if (r.status === 'PENDIENTE' || r.status === 'CONFIRMADA') {
+              <button class="btn btn--small btn--ghost" type="button" (click)="accion(r, 'cancel')">
+                Cancelar
+              </button>
+            }
+            @if (r.status === 'EN_CURSO' || r.status === 'FINALIZADA') {
+              <button class="btn btn--small btn--ghost" type="button" (click)="pdf(r)">
+                Cuenta PDF
+              </button>
+            }
+          </div>
+
+          @if (r.status === 'CONFIRMADA' || r.status === 'EN_CURSO') {
+            <form class="form" (ngSubmit)="cambiarHabitacion(r)">
+              <label>
+                Cambiar a la habitación
+                <select name="hab" [(ngModel)]="nuevaHabitacion">
+                  <option [ngValue]="null">Elige…</option>
+                  @for (h of habitaciones(); track h.id) {
+                    @if (h.id !== r.roomId) {
+                      <option [ngValue]="h.id">{{ h.number }}</option>
+                    }
+                  }
+                </select>
+              </label>
+              <button class="btn btn--small btn--ghost" type="submit">Cambiar</button>
+            </form>
+          }
+
+          @if (r.status === 'EN_CURSO') {
+            <form class="form" (ngSubmit)="cargarConsumo(r)">
+              <h3>Minibar</h3>
+              <label>
+                Artículo
+                <select name="articulo" [(ngModel)]="articulo">
+                  <option [ngValue]="null">Elige…</option>
+                  @for (a of minibar(); track a.id) {
+                    <option [ngValue]="a.id">{{ a.name }} ({{ pesos(a.price) }})</option>
+                  }
+                </select>
+              </label>
+              <label>
+                Cantidad
+                <input name="cantidad" type="number" min="1" [(ngModel)]="cantidad" />
+              </label>
+              <button class="btn btn--small" type="submit">Cargar a la cuenta</button>
+            </form>
+          }
+
+          @if (cuenta(); as c) {
+            <h3>Cuenta</h3>
+            <ul class="list">
+              @for (i of c.consumptions; track i.id) {
+                <li>
+                  {{ i.quantity }} × {{ i.item }} <span>{{ pesos(i.subtotal) }}</span>
+                </li>
+              } @empty {
+                <li class="muted">Sin consumos</li>
+              }
+            </ul>
+            <p>
+              <strong>Total: {{ pesos(c.total) }}</strong>
+            </p>
+          }
+        </aside>
+      }
+    </div>
+  } @else {
+    <form class="card form form--row" (ngSubmit)="cargarCalendario()">
+      <label>
+        Mes
+        <input name="mes" type="month" [(ngModel)]="mes" required />
+      </label>
+      <button class="btn" type="submit">Ver</button>
+    </form>
+
+    @if (calendario(); as cal) {
+      <div class="table-wrap">
+        <table class="calendar">
+          <thead>
+            <tr>
+              <th>Hab.</th>
+              @for (d of dias(); track d) {
+                <th>{{ d }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (h of cal.rooms; track h.id) {
+              <tr>
+                <th scope="row" [title]="h.type">{{ h.number }}</th>
+                @for (d of dias(); track d) {
+                  @let o = ocupacion(h, d);
+                  <td
+                    [class]="o ? 'cell cell--' + o.status : 'cell'"
+                    [title]="o ? o.code + ' · ' + o.guest : 'Libre'"
+                  ></td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="legend">
+        <span class="cell cell--PENDIENTE"></span> Pendiente
+        <span class="cell cell--CONFIRMADA"></span> Confirmada
+        <span class="cell cell--EN_CURSO"></span> En curso
+      </p>
+    }
+  }
+</section>
