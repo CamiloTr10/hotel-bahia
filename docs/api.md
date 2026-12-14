@@ -37,7 +37,7 @@ Filtros opcionales por query: `guests` (capacidad mínima), `typeId`, `minPrice`
     "capacity": 3,
     "baseRate": 260000,
     "amenities": ["Wi-Fi", "Aire acondicionado", "TV", "Baño privado", "Minibar", "Balcón"],
-    "images": ["/assets/habitaciones/doble-1.jpg", "/assets/habitaciones/doble-2.jpg"],
+    "images": ["assets/habitaciones/doble-1.jpg", "assets/habitaciones/doble-2.jpg"],
     "createdAt": "...",
     "updatedAt": "..."
   }
