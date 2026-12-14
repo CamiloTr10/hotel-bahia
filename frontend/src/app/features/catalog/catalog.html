@@ -1,0 +1,119 @@
+<main class="catalog">
+  <header class="catalog-header">
+    <p class="eyebrow">HOTEL BAHÍA</p>
+    <h1>Encuentra tu habitación ideal</h1>
+    <p>Conoce nuestras habitaciones y elige la opción perfecta para tu estadía.</p>
+  </header>
+
+  <section class="filters" aria-labelledby="filters-title">
+    <h2 id="filters-title">Filtrar habitaciones</h2>
+
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label for="guests">Número de huéspedes</label>
+        <input
+          id="guests"
+          type="number"
+          min="1"
+          [(ngModel)]="guests"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label for="roomType">Tipo de habitación</label>
+        <select id="roomType" [(ngModel)]="typeId">
+          <option [ngValue]="null">Todos los tipos</option>
+          @for (type of allRoomTypes; track type.id) {
+            <option [ngValue]="type.id">{{ type.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="minPrice">Precio mínimo</label>
+        <input
+          id="minPrice"
+          type="number"
+          min="0"
+          placeholder="Desde"
+          [(ngModel)]="minPrice"
+        />
+      </div>
+
+      <div class="filter-field">
+        <label for="maxPrice">Precio máximo</label>
+        <input
+          id="maxPrice"
+          type="number"
+          min="0"
+          placeholder="Hasta"
+          [(ngModel)]="maxPrice"
+        />
+      </div>
+    </div>
+    @if (filterError) {
+    <p class="filter-error" role="alert">
+        {{ filterError }}
+    </p>
+    }
+    <div class="filter-actions">
+      <button type="button" (click)="applyFilters()">Aplicar filtros</button>
+      <button type="button" class="clear-button" (click)="clearFilters()">
+        Limpiar filtros
+      </button>
+    </div>
+  </section>
+
+  <section class="rooms-section" aria-labelledby="rooms-title">
+    <h2 id="rooms-title">Nuestras habitaciones</h2>
+
+    @if (loading) {
+      <p role="status">Cargando habitaciones...</p>
+    } @else if (error) {
+      <p class="error-message" role="alert">{{ error }}</p>
+    } @else if (roomTypes.length === 0) {
+      <p>No encontramos habitaciones con los filtros seleccionados.</p>
+    } @else {
+      <div class="rooms-grid">
+        @for (room of roomTypes; track room.id) {
+          <article class="room-card">
+            @if (room.images && room.images.length > 0) {
+              <img
+                class="room-image"
+                [src]="room.images[0]"
+                [alt]="'Habitación ' + room.name"
+              />
+            } @else {
+              <div class="room-image-placeholder" aria-label="Imagen no disponible">
+                Imagen no disponible
+              </div>
+            }
+
+            <div class="room-content">
+              <h3>{{ room.name }}</h3>
+              <p class="room-description">{{ room.description }}</p>
+
+              <p><strong>Capacidad:</strong> {{ room.capacity }} huéspedes</p>
+
+              <p class="room-price">
+                {{ room.baseRate | currency:'COP':'symbol-narrow':'1.0-0' }}
+                <span>por noche</span>
+              </p>
+
+              @if (room.amenities && room.amenities.length > 0) {
+                <div class="amenities">
+                  <h4>Servicios y comodidades</h4>
+                  <ul>
+                    @for (amenity of room.amenities; track amenity) {
+                      <li>{{ amenity }}</li>
+                    }
+                  </ul>
+                </div>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>
