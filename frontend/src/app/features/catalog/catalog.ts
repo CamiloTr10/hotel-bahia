@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpParams } from '@angular/common/http';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { RoomType } from '../../models/room-type.model';
@@ -13,6 +13,7 @@ import { RoomType } from '../../models/room-type.model';
 })
 export class Catalog implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   roomTypes: RoomType[] = [];
   allRoomTypes: RoomType[] = [];
@@ -39,10 +40,12 @@ export class Catalog implements OnInit {
         this.allRoomTypes = data;
         this.roomTypes = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.error = 'No fue posible cargar las habitaciones. Intenta nuevamente más tarde.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -91,10 +94,12 @@ export class Catalog implements OnInit {
       next: (data) => {
         this.roomTypes = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.error = 'No fue posible aplicar los filtros. Intenta nuevamente.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
