@@ -19,7 +19,9 @@ done
 
 curl -fsS "$URL/health" | jq -e '.status == "ok" and .database == "up"'
 curl -fsS "$URL/room-types" | jq -e 'length >= 3'
-curl -fsS "$URL/metrics" | grep -q hotel_http_requests_total
+# se guarda antes de buscar: con pipefail, grep -q cierra la tuberia y curl sale con 23
+metricas=$(curl -fsS "$URL/metrics")
+grep -q hotel_http_requests_total <<<"$metricas"
 desde=$(date -u -d '+30 days' +%F); hasta=$(date -u -d '+32 days' +%F)
 curl -fsS "$URL/availability?checkIn=$desde&checkOut=$hasta" | jq -e 'type == "array"'
 echo "Smoke test OK"
