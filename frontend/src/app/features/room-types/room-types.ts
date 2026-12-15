@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { RoomType } from '../../models/room-type.model';
@@ -21,6 +21,7 @@ interface RoomTypePayload {
 })
 export class RoomTypes implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   roomTypes: RoomType[] = [];
 
@@ -52,6 +53,7 @@ export class RoomTypes implements OnInit {
       next: (data) => {
         this.roomTypes = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (err: unknown) => {
         this.error = this.getErrorMessage(
@@ -59,6 +61,7 @@ export class RoomTypes implements OnInit {
           'No fue posible cargar los tipos de habitación.',
         );
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -120,6 +123,7 @@ export class RoomTypes implements OnInit {
         this.resetForm();
         this.loadRoomTypes();
         this.saving = false;
+        this.cdr.markForCheck();
       },
       error: (err: unknown) => {
         this.formError = this.getErrorMessage(
@@ -127,6 +131,7 @@ export class RoomTypes implements OnInit {
           'No fue posible guardar el tipo de habitación.',
         );
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -164,6 +169,7 @@ export class RoomTypes implements OnInit {
     this.api.delete<void>(`room-types/${roomType.id}`).subscribe({
       next: () => {
         this.success = 'Tipo de habitación eliminado correctamente.';
+        this.cdr.markForCheck();
 
         if (this.editingId === roomType.id) {
           this.resetForm();
@@ -176,6 +182,7 @@ export class RoomTypes implements OnInit {
           err,
           'No fue posible eliminar el tipo de habitación.',
         );
+        this.cdr.markForCheck();
       },
     });
   }

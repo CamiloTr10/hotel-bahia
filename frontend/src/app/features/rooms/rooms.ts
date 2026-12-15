@@ -1,13 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ApiService } from '../../core/services/api.service';
 import { RoomType } from '../../models/room-type.model';
 import {
-    CreateRoom,
-    Room,
-    RoomStatus,
-    UpdateRoom,
+  CreateRoom,
+  Room,
+  RoomStatus,
+  UpdateRoom,
 } from '../../models/room.model';
 
 @Component({
@@ -18,6 +18,7 @@ import {
 })
 export class Rooms implements OnInit {
   private readonly api = inject(ApiService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   rooms: Room[] = [];
   roomTypes: RoomType[] = [];
@@ -55,11 +56,13 @@ export class Rooms implements OnInit {
       next: (data) => {
         this.rooms = data;
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage =
           error.error?.message || 'No fue posible cargar las habitaciones.';
         this.loading = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -68,9 +71,11 @@ export class Rooms implements OnInit {
     this.api.get<RoomType[]>('room-types').subscribe({
       next: (data) => {
         this.roomTypes = data;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'No fue posible cargar los tipos de habitación.';
+        this.cdr.markForCheck();
       },
     });
   }
@@ -120,11 +125,13 @@ export class Rooms implements OnInit {
         this.resetForm();
         this.loadRooms();
         this.saving = false;
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage =
           error.error?.message || 'No fue posible guardar la habitación.';
         this.saving = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -154,10 +161,12 @@ export class Rooms implements OnInit {
         next: () => {
           this.successMessage = `Estado de la habitación ${room.number} actualizado.`;
           this.loadRooms();
+          this.cdr.markForCheck();
         },
         error: (error) => {
           this.errorMessage =
             error.error?.message || 'No fue posible cambiar el estado.';
+          this.cdr.markForCheck();
         },
       });
   }
@@ -176,10 +185,12 @@ export class Rooms implements OnInit {
       next: () => {
         this.successMessage = 'Habitación eliminada correctamente.';
         this.loadRooms();
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage =
           error.error?.message || 'No fue posible eliminar la habitación.';
+        this.cdr.markForCheck();
       },
     });
   }
