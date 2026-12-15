@@ -1,1 +1,68 @@
-<router-outlet />
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <div class="barra__interior">
+    <a class="marca" routerLink="/" (click)="cerrarMenu()">Hotel Bahía</a>
+
+    <button
+      type="button"
+      class="barra__menu"
+      [attr.aria-expanded]="menuAbierto()"
+      aria-controls="navegacion"
+      (click)="alternarMenu()"
+    >
+      {{ menuAbierto() ? 'Cerrar' : 'Menú' }}
+    </button>
+
+    <nav
+      id="navegacion"
+      class="barra__nav"
+      [class.barra__nav--abierta]="menuAbierto()"
+      aria-label="Principal"
+    >
+      <a
+        routerLink="/"
+        routerLinkActive="activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="cerrarMenu()"
+        >Habitaciones</a
+      >
+      <a routerLink="/reservar" routerLinkActive="activo" (click)="cerrarMenu()">Reservar</a>
+      @if (auth.user()) {
+        <a routerLink="/mis-reservas" routerLinkActive="activo" (click)="cerrarMenu()"
+          >Mis reservas</a
+        >
+      }
+      @if (auth.isStaff()) {
+        <a routerLink="/recepcion" routerLinkActive="activo" (click)="cerrarMenu()">Recepción</a>
+      }
+      @if (auth.user()?.role === 'ADMIN') {
+        <a routerLink="/panel" routerLinkActive="activo" (click)="cerrarMenu()">Panel</a>
+      }
+
+      @if (auth.user(); as usuario) {
+        <span class="barra__usuario">{{ usuario.name }}</span>
+        <button type="button" class="barra__salir" (click)="salir()">Salir</button>
+      } @else {
+        <a
+          class="barra__entrar"
+          routerLink="/login"
+          routerLinkActive="activo"
+          (click)="cerrarMenu()"
+          >Iniciar sesión</a
+        >
+      }
+    </nav>
+  </div>
+</header>
+
+<div id="contenido" tabindex="-1">
+  <router-outlet />
+</div>
+
+<footer class="pie">
+  <span>Hotel Bahía · Proyecto final de Desarrollo de Software II</span>
+  @if (version(); as v) {
+    <span class="pie__version">v{{ v.version }} · commit {{ v.commit }}</span>
+  }
+</footer>
