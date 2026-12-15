@@ -1,0 +1,26 @@
+# Monitor externo de disponibilidad: cada 10 minutos consulta /health de la URL
+# pública. Si falla, el workflow queda en rojo y GitHub avisa por correo.
+name: monitor
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    if: ${{ vars.API_URL != '' }}
+    steps:
+      - name: GET /health
+        run: |
+          # Render gratis se duerme: se dan hasta 3 intentos
+          for i in 1 2 3; do
+            if curl -fsS --max-time 60 "${{ vars.API_URL }}/health"; then exit 0; fi
+            sleep 20
+          done
+          echo "::error::La API no responde en ${{ vars.API_URL }}/health"
+          exit 1
