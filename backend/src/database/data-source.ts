@@ -1,11 +1,29 @@
 import { DataSource, type DataSourceOptions } from 'typeorm';
+import { Reservation } from './entities/reservation.entity.js';
 import { RoomType } from './entities/room-type.entity.js';
 import { Room } from './entities/room.entity.js';
+import { Season } from './entities/season.entity.js';
+import { Consumption, RoomStock, StockItem } from './entities/stock.entity.js';
 import { User } from './entities/user.entity.js';
 import { EsquemaInicial1796688000000 } from './migrations/1796688000000-esquema-inicial.js';
+import { Reservas1797200000000 } from './migrations/1797200000000-reservas.js';
+import { Dotacion1797300000000 } from './migrations/1797300000000-dotacion.js';
 
-export const entities = [RoomType, Room, User];
-export const migrations = [EsquemaInicial1796688000000];
+export const entities = [
+  RoomType,
+  Room,
+  User,
+  Season,
+  Reservation,
+  StockItem,
+  RoomStock,
+  Consumption,
+];
+export const migrations = [
+  EsquemaInicial1796688000000,
+  Reservas1797200000000,
+  Dotacion1797300000000,
+];
 
 export function databaseOptions(): DataSourceOptions {
   const url = process.env.DATABASE_URL;

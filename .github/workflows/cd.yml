@@ -1,0 +1,108 @@
+# Despliegue continuo: cada merge a main
+#   1) publica la imagen de la API en GHCR con la etiqueta del commit (nunca latest)
+#   2) la despliega en Render con el deploy hook y espera a que responda
+#   3) smoke test contra la URL pública
+#   4) publica el frontend en GitHub Pages apuntando a esa API
+# Configuración (Settings → Secrets and variables → Actions):
+#   secreto RENDER_DEPLOY_HOOK  y  variable API_URL (ej. https://hotel-bahia-api.onrender.com)
+name: cd
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  packages: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+jobs:
+  imagen:
+    runs-on: ubuntu-latest
+    outputs:
+      image: ${{ steps.v.outputs.image }}
+      tag: ${{ steps.v.outputs.tag }}
+      commit: ${{ steps.v.outputs.commit }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}-api" >> "$GITHUB_OUTPUT"
+          echo "commit=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./backend/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ${{ steps.v.outputs.image }}:${{ steps.v.outputs.tag }}
+          build-args: |
+            APP_VERSION=${{ steps.v.outputs.version }}
+            GIT_COMMIT=${{ steps.v.outputs.commit }}
+
+  desplegar-api:
+    needs: imagen
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: ${{ vars.API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy hook de Render con la imagen del commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          IMG: ${{ needs.imagen.outputs.image }}:${{ needs.imagen.outputs.tag }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "::error::Falta el secreto RENDER_DEPLOY_HOOK"; exit 1; fi
+          curl -fsS -X POST "${HOOK}&imgURL=$(printf %s "$IMG" | jq -sRr @uri)" > /dev/null
+          echo "Desplegando $IMG"
+      - name: Esperar la nueva versión y smoke test
+        run: bash scripts/smoke-test.sh "${{ vars.API_URL }}" "${{ needs.imagen.outputs.commit }}"
+
+  publicar-frontend:
+    needs: desplegar-api
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Apuntar el build a la API pública
+        working-directory: frontend
+        run: |
+          cat > src/environments/environment.ts <<EOT
+          export const environment = {
+            production: true,
+            apiUrl: '${{ vars.API_URL }}',
+            version: '$(node -p "require('./package.json').version")',
+            commit: '${GITHUB_SHA::7}',
+          };
+          EOT
+      - name: Build
+        working-directory: frontend
+        run: |
+          npm ci
+          npx ng build --base-href "/${GITHUB_REPOSITORY#*/}/"
+          # GitHub Pages no conoce las rutas de Angular: 404.html = index.html
+          cp dist/hotel-bahia-web/browser/index.html dist/hotel-bahia-web/browser/404.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/hotel-bahia-web/browser
+      - id: pages
+        uses: actions/deploy-pages@v4
+      - name: Smoke test del frontend
+        run: curl -fsS "${{ steps.pages.outputs.page_url }}" | grep -q '<app-root'

@@ -10,12 +10,14 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { Auth } from '../auth/auth.decorators.js';
+import { UserRole } from '../database/entities/user.entity.js';
 import { CreateRoomDto } from './dto/create-room.dto.js';
 import { FilterRoomsDto } from './dto/filter-rooms.dto.js';
 import { UpdateRoomDto, UpdateRoomStatusDto } from './dto/update-room.dto.js';
 import { RoomsService } from './rooms.service.js';
 
-// Inventario (RF-04). Se protege por rol cuando llegue el login (RF-08).
+// Inventario (RF-04). El estado operativo también lo cambia recepción.
 @Controller('rooms')
 export class RoomsController {
   constructor(private readonly rooms: RoomsService) {}
@@ -31,16 +33,19 @@ export class RoomsController {
   }
 
   @Post()
+  @Auth(UserRole.ADMIN)
   create(@Body() dto: CreateRoomDto) {
     return this.rooms.create(dto);
   }
 
   @Patch(':id')
+  @Auth(UserRole.ADMIN)
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateRoomDto) {
     return this.rooms.update(id, dto);
   }
 
   @Patch(':id/status')
+  @Auth(UserRole.ADMIN, UserRole.RECEPCIONISTA)
   updateStatus(
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateRoomStatusDto,
@@ -49,6 +54,7 @@ export class RoomsController {
   }
 
   @Delete(':id')
+  @Auth(UserRole.ADMIN)
   @HttpCode(204)
   remove(@Param('id', ParseIntPipe) id: number) {
     return this.rooms.remove(id);

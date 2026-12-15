@@ -1,0 +1,41 @@
+# Recuperación: vuelve a desplegar una versión anterior de la API.
+# Se lanza a mano desde Actions → rollback → Run workflow, con la etiqueta de la
+# imagen: una versión (v0.2.0) o un commit (sha-abc1234).
+# Las migraciones solo agregan tablas y columnas, así que una versión anterior
+# sigue funcionando con el esquema nuevo.
+name: rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: 'Etiqueta de la imagen en GHCR (ej. v0.2.0 o sha-abc1234)'
+        required: true
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    environment:
+      name: produccion
+      url: ${{ vars.API_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar que la imagen existe
+        env:
+          IMG: ghcr.io/${{ github.repository }}-api:${{ inputs.etiqueta }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker manifest inspect "${IMG,,}" > /dev/null
+      - name: Desplegar la imagen anterior
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          IMG: ghcr.io/${{ github.repository }}-api:${{ inputs.etiqueta }}
+        run: |
+          curl -fsS -X POST "${HOOK}&imgURL=$(printf %s "${IMG,,}" | jq -sRr @uri)" > /dev/null
+          echo "Volviendo a ${IMG,,}"
+      - name: Smoke test
+        run: bash scripts/smoke-test.sh "${{ vars.API_URL }}" ""

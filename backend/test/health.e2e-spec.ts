@@ -18,4 +18,16 @@ describe('GET /health (e2e)', () => {
     const res = await request(app.getHttpServer()).get('/health').expect(200);
     expect(res.body).toMatchObject({ status: 'ok', database: 'up' });
   });
+
+  it('expone la versión y el commit', async () => {
+    const res = await request(app.getHttpServer()).get('/version').expect(200);
+    expect(res.body).toHaveProperty('version');
+    expect(res.body).toHaveProperty('commit');
+  });
+
+  it('expone métricas en formato Prometheus', async () => {
+    const res = await request(app.getHttpServer()).get('/metrics').expect(200);
+    expect(res.headers['content-type']).toContain('text/plain');
+    expect(res.text).toContain('hotel_http_requests_total');
+  });
 });
