@@ -37,8 +37,11 @@
         <a routerLink="/recepcion" routerLinkActive="activo" (click)="cerrarMenu()">Recepción</a>
         <a routerLink="/dotacion" routerLinkActive="activo" (click)="cerrarMenu()">Dotación</a>
       }
+
       @if (auth.user()?.role === 'ADMIN') {
         <a routerLink="/panel" routerLinkActive="activo" (click)="cerrarMenu()">Panel</a>
+        <a routerLink="/habitaciones" routerLinkActive="activo" (click)="cerrarMenu()">Habitaciones (admin)</a>
+        <a routerLink="/tipos-habitacion" routerLinkActive="activo" (click)="cerrarMenu()">Tipos</a>
       }
 
       @if (auth.user(); as usuario) {
