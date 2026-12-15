@@ -9,6 +9,12 @@ import {
 } from 'typeorm';
 import type { Room } from './room.entity.js';
 
+// PostgreSQL devuelve numeric como texto; lo pasamos a número
+export const numeric = {
+  to: (v: number) => v,
+  from: (v: string | null) => (v === null ? v : Number(v)),
+};
+
 @Entity('room_types')
 @Check('room_types_capacity_check', '"capacity" > 0')
 @Check('room_types_base_rate_check', '"base_rate" >= 0')
@@ -31,7 +37,7 @@ export class RoomType {
     type: 'numeric',
     precision: 12,
     scale: 2,
-    transformer: { to: (v: number) => v, from: (v: string) => Number(v) },
+    transformer: numeric,
   })
   baseRate: number;
 

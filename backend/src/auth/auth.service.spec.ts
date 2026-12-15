@@ -6,7 +6,7 @@ import { pgError } from '../../test/utils/pg-error.js';
 import { type User, UserRole } from '../database/entities/user.entity.js';
 import { AuthService } from './auth.service.js';
 
-function crear(repo: Partial<Repository<User>>) {
+function crear(repo: object) {
   const jwt = { signAsync: vi.fn().mockResolvedValue('token') };
   return new AuthService(
     repo as Repository<User>,
