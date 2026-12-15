@@ -8,7 +8,7 @@ Sistema de gestión hotelera con despliegue continuo. Proyecto final de Desarrol
 
 ## En línea
 - Aplicación: https://camilotr10.github.io/hotel-bahia/
-- API: [URL de Render]
+- API: https://hotel-bahia-api-hglx.onrender.com (estado en `/health`)
 - Versión en ejecución: `GET /version` de la API (también aparece en el pie de la página)
 
 Usuarios de demostración: `admin@hotelbahia.test`, `recepcion@hotelbahia.test` y
