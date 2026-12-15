@@ -35,6 +35,7 @@
       }
       @if (auth.isStaff()) {
         <a routerLink="/recepcion" routerLinkActive="activo" (click)="cerrarMenu()">Recepción</a>
+        <a routerLink="/dotacion" routerLinkActive="activo" (click)="cerrarMenu()">Dotación</a>
       }
       @if (auth.user()?.role === 'ADMIN') {
         <a routerLink="/panel" routerLinkActive="activo" (click)="cerrarMenu()">Panel</a>

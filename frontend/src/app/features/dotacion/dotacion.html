@@ -1,0 +1,88 @@
+<section class="page">
+  <h1>Dotación</h1>
+
+  @if (error()) {
+    <p class="alert alert--error" role="alert">{{ error() }}</p>
+  }
+  @if (aviso()) {
+    <p class="alert alert--ok" role="status">{{ aviso() }}</p>
+  }
+
+  <div class="card">
+    <h2>Alertas de existencias</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Habitación</th>
+            <th>Artículo</th>
+            <th>Existencias</th>
+            <th>Mínimo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of alertas(); track a.roomId + '-' + a.itemId) {
+            <tr>
+              <td>{{ a.roomNumber }}</td>
+              <td>{{ a.item.name }}</td>
+              <td>{{ a.quantity }}</td>
+              <td>{{ a.minQuantity }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="muted">No hay alertas.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card form">
+    <label>
+      Habitación
+      <select name="habitacion" [ngModel]="habitacion" (ngModelChange)="elegir($event)">
+        <option [ngValue]="null">Elige…</option>
+        @for (h of habitaciones(); track h.id) {
+          <option [ngValue]="h.id">{{ h.number }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (filas().length) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Artículo</th>
+            <th>Existencias</th>
+            <th>Mínimo</th>
+            <th>Ajustar</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (f of filas(); track f.roomId + '-' + f.itemId) {
+            <tr [class.low]="f.low">
+              <td>{{ f.item.name }}</td>
+              <td>{{ f.quantity }}</td>
+              <td>{{ f.minQuantity }}</td>
+              <td class="form">
+                <input
+                  #cantidad
+                  type="number"
+                  min="0"
+                  [value]="f.quantity"
+                  [attr.aria-label]="'Cantidad de ' + f.item.name"
+                />
+                <button class="btn btn--small" type="button" (click)="guardar(f, cantidad.value)">
+                  Guardar
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
