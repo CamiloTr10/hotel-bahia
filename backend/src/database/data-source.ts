@@ -8,6 +8,7 @@ import { User } from './entities/user.entity.js';
 import { EsquemaInicial1796688000000 } from './migrations/1796688000000-esquema-inicial.js';
 import { Reservas1797200000000 } from './migrations/1797200000000-reservas.js';
 import { Dotacion1797300000000 } from './migrations/1797300000000-dotacion.js';
+import { RutasImagenes1797400000000 } from './migrations/1797400000000-rutas-imagenes.js';
 
 export const entities = [
   RoomType,
@@ -23,6 +24,7 @@ export const migrations = [
   EsquemaInicial1796688000000,
   Reservas1797200000000,
   Dotacion1797300000000,
+  RutasImagenes1797400000000,
 ];
 
 export function databaseOptions(): DataSourceOptions {
