@@ -105,4 +105,6 @@ jobs:
       - id: pages
         uses: actions/deploy-pages@v4
       - name: Smoke test del frontend
-        run: curl -fsS "${{ steps.pages.outputs.page_url }}" | grep -q '<app-root'
+        run: |
+          pagina=$(curl -fsS "${{ steps.pages.outputs.page_url }}")
+          grep -q '<app-root' <<<"$pagina"
