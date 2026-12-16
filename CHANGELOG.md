@@ -8,9 +8,17 @@ Todos los cambios importantes del proyecto. Formato basado en
 
 ### Agregado
 - Sistema completo desplegado en la nube con despliegue continuo.
+- Filtro por fechas de llegada y salida en el catálogo, con las habitaciones libres y el total de la estadía (RF-01).
+- Pantallas de administración de tipos de habitación y de habitaciones con su estado operativo (RF-04).
+- Pantalla de dotación con alertas de existencias bajas (RF-05).
+- Fotos de las habitaciones con sus créditos en `FUENTES.md`.
 - Navegación principal y pie de página con la versión y el commit en ejecución.
-- Pantalla de dotación con alertas de existencias bajas.
 - Documentación final: README, API, despliegue y declaración de uso de IA.
+
+### Corregido
+- El smoke test del despliegue fallaba por `curl | grep -q` con `pipefail`.
+- Las imágenes guardadas como `/assets/...` daban 404 en GitHub Pages; una migración las deja relativas.
+- La versión de la API y de la web queda en 1.0.0 (antes mostraban 0.1.0 y 0.0.0).
 
 ## [0.3.0] - 2026-12-15
 
