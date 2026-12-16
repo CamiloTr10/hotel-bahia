@@ -24,7 +24,7 @@ sigue funcionando con el esquema nuevo, y el rollback no necesita tocar la base.
 
 ## Cómo se entrega una versión
 
-1. Actualizar `CHANGELOG.md` con la sección de la versión y la versión en `backend/package.json` (por PR).
+1. Actualizar `CHANGELOG.md` con la sección de la versión y la versión en `backend/package.json` y `frontend/package.json` (por PR; `npm version X.Y.Z --no-git-tag-version` en cada carpeta).
 2. Con eso en `main`, crear la etiqueta anotada:
    ```
    git switch main
