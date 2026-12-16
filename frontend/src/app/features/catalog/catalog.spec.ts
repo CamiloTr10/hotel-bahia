@@ -132,6 +132,73 @@ describe('Catalog', () => {
     expect(params.get('maxPrice')).toBe('250000');
   });
 
+  it('should require both dates when one is filled', () => {
+    getSpy.mockClear();
+    component.checkIn = '2099-01-10';
+
+    component.applyFilters();
+
+    expect(component.filterError).toContain('llegada y la de salida');
+    expect(getSpy).not.toHaveBeenCalled();
+  });
+
+  it('should reject a check-out that is not after the check-in', () => {
+    getSpy.mockClear();
+    component.checkIn = '2099-01-10';
+    component.checkOut = '2099-01-10';
+
+    component.applyFilters();
+
+    expect(component.filterError).toContain('posterior');
+    expect(getSpy).not.toHaveBeenCalled();
+  });
+
+  it('should reject a check-in in the past', () => {
+    getSpy.mockClear();
+    component.checkIn = '2000-01-10';
+    component.checkOut = '2000-01-12';
+
+    component.applyFilters();
+
+    expect(component.filterError).toContain('pasado');
+    expect(getSpy).not.toHaveBeenCalled();
+  });
+
+  it('should keep only the room types with free rooms for the dates', () => {
+    getSpy.mockImplementation((endpoint: string) =>
+      endpoint === 'availability'
+        ? of([
+            {
+              roomType: {
+                id: 2,
+                name: 'Suite Familiar',
+                capacity: 4,
+                baseRate: 300000,
+                images: [],
+              },
+              available: 3,
+              rooms: [],
+              nights: 2,
+              total: 600000,
+            },
+          ])
+        : of(mockRooms),
+    );
+    component.checkIn = '2099-01-10';
+    component.checkOut = '2099-01-12';
+    component.guests = 2;
+
+    component.applyFilters();
+
+    const llamada = getSpy.mock.calls.find((c) => c[0] === 'availability');
+    const params = llamada?.[1] as HttpParams;
+    expect(params.get('checkIn')).toBe('2099-01-10');
+    expect(params.get('checkOut')).toBe('2099-01-12');
+    expect(params.get('guests')).toBe('2');
+    expect(component.roomTypes.map((r) => r.id)).toEqual([2]);
+    expect(component.disponibilidad.get(2)?.total).toBe(600000);
+  });
+
   it('should clear filters and reload room types', () => {
     component.guests = 3;
     component.typeId = 2;
@@ -146,6 +213,8 @@ describe('Catalog', () => {
     expect(component.typeId).toBeNull();
     expect(component.minPrice).toBeNull();
     expect(component.maxPrice).toBeNull();
+    expect(component.checkIn).toBe('');
+    expect(component.disponibilidad.size).toBe(0);
     expect(getSpy).toHaveBeenCalledWith('room-types');
   });
 
