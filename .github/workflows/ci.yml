@@ -36,7 +36,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: wagoid/commitlint-github-action@v6
+      # Con Node y no con la acción en Docker: Docker Hub limita las descargas (429)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes -p @commitlint/cli@19 -p @commitlint/config-conventional@19 commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
 
   titulo-pr:
     if: github.event_name == 'pull_request'
