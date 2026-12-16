@@ -97,7 +97,8 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16-alpine
+        # Espejo de la imagen oficial: Docker Hub limita las descargas desde los runners (429)
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: hotel
           POSTGRES_PASSWORD: hotel
