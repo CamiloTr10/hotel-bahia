@@ -56,4 +56,11 @@ El paso a paso, el rollback y el monitoreo están en `docs/despliegue.md`. Histo
 Issue, rama propia, PR revisado por otro y Conventional Commits. Ver docs/contribuir.md
 
 ## Uso de IA
-[Lo completamos luego]
+
+El enunciado permite usar herramientas de IA siempre que se declare. Este es nuestro uso:
+
+- **Camilo López (CamiloTr10):** usó Claude (Claude Code) como asistente para generar buena parte del backend (módulos, pruebas unitarias, e2e y de concurrencia), los workflows de GitHub Actions, el Dockerfile, el `compose.yaml`, varias pantallas del frontend y la documentación, además de para depurar fallos del CI y del despliegue. Todo lo revisó antes de subirlo: corrió lint, pruebas y build en local, probó las pantallas en el navegador y comprobó el despliegue en Render y GitHub Pages.
+- **Nicolás (NicoNGB7):** usó Claude para guiarse en el flujo de Git y GitHub (el orden para revisar, aprobar y fusionar los PR del backend y cómo actuar ante los conflictos) y para generar la pantalla de dotación (#35): el componente de Angular, la ruta, el enlace del menú y el método `put` del `ApiService`, siguiendo la estructura de `features/panel`. La verificó con lint, pruebas y build, y en el navegador: bajó las toallas a 0, apareció la alerta y la fila en rojo, las subió a 4 y la alerta desapareció. Después pasó el CI y el PR #46 fue aprobado.
+- **Yully (Yully05):** usó IA para incorporar sus partes al proyecto (pantallas del catálogo y del CRUD de habitaciones y tipos) y para corroborar sus commits antes de subirlos. Verificó los cambios en el navegador y con el CI de cada PR.
+
+Lo generado con IA pasó por el mismo proceso que el resto del código: rama, Pull Request revisado por otro integrante y CI en verde antes de entrar a `main`. Los tres podemos explicar cualquier archivo del repositorio.
