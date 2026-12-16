@@ -1,7 +1,8 @@
 # API del Hotel Bahía: imagen por etapas, sin privilegios y con HEALTHCHECK
 
 # 1) dependencias completas para compilar
-FROM node:22-slim AS build
+# Espejo de la imagen oficial de Node: Docker Hub limita las descargas desde los runners (429)
+FROM public.ecr.aws/docker/library/node:22-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -9,7 +10,7 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 # 2) imagen final: solo lo necesario para correr
-FROM node:22-slim AS runtime
+FROM public.ecr.aws/docker/library/node:22-slim AS runtime
 ARG APP_VERSION=dev
 ARG GIT_COMMIT=dev
 ENV NODE_ENV=production \
