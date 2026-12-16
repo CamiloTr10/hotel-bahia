@@ -10,6 +10,16 @@
 
     <div class="filter-grid">
       <div class="filter-field">
+        <label for="checkIn">Llegada</label>
+        <input id="checkIn" type="date" [min]="hoy" [(ngModel)]="checkIn" />
+      </div>
+
+      <div class="filter-field">
+        <label for="checkOut">Salida</label>
+        <input id="checkOut" type="date" [min]="checkIn || hoy" [(ngModel)]="checkOut" />
+      </div>
+
+      <div class="filter-field">
         <label for="guests">Número de huéspedes</label>
         <input id="guests" type="number" min="1" [(ngModel)]="guests" />
       </div>
@@ -53,7 +63,7 @@
     } @else if (error) {
       <p class="error-message" role="alert">{{ error }}</p>
     } @else if (roomTypes.length === 0) {
-      <p>No encontramos habitaciones con los filtros seleccionados.</p>
+      <p>No encontramos habitaciones libres con los filtros seleccionados.</p>
     } @else {
       <div class="rooms-grid">
         @for (room of roomTypes; track room.id) {
@@ -76,6 +86,15 @@
                 {{ room.baseRate | currency: 'COP' : 'symbol-narrow' : '1.0-0' }}
                 <span>por noche</span>
               </p>
+
+              @if (disponibilidad.get(room.id); as libre) {
+                <p class="room-availability">
+                  {{ libre.available }}
+                  {{ libre.available === 1 ? 'habitación libre' : 'habitaciones libres' }} ·
+                  {{ libre.total | currency: 'COP' : 'symbol-narrow' : '1.0-0' }} por
+                  {{ libre.nights }} {{ libre.nights === 1 ? 'noche' : 'noches' }}
+                </p>
+              }
 
               @if (room.amenities && room.amenities.length > 0) {
                 <div class="amenities">
